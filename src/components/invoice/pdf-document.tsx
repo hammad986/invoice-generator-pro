@@ -11,13 +11,13 @@ import {
 import type { Invoice } from "@/lib/types";
 import { computeInvoiceTotals, formatCurrency, formatDate } from "@/lib/utils";
 
-// Register Inter font from Google Fonts CDN for crisp PDF text.
+// Register Inter font from a stable CDN (rsms/inter) for crisp PDF text.
 Font.register({
   family: "Inter",
   fonts: [
-    { src: "https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMa1ZL7.ttf", fontWeight: 400 },
-    { src: "https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMa2ZL7SUc.ttf", fontWeight: 600 },
-    { src: "https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMa1pL7SUc.ttf", fontWeight: 700 },
+    { src: "https://rsms.me/inter/font-files/Inter-Regular.woff", fontWeight: 400 },
+    { src: "https://rsms.me/inter/font-files/Inter-SemiBold.woff", fontWeight: 600 },
+    { src: "https://rsms.me/inter/font-files/Inter-Bold.woff", fontWeight: 700 },
   ],
 });
 
