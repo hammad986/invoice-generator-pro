@@ -10,33 +10,98 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as InvoicesIndexRouteImport } from './routes/invoices/index'
+import { Route as InvoicesNewRouteImport } from './routes/invoices/new'
+import { Route as InvoicesIdRouteImport } from './routes/invoices/$id'
+import { Route as InvoicesIdIndexRouteImport } from './routes/invoices/$id.index'
+import { Route as InvoicesIdPreviewRouteImport } from './routes/invoices/$id.preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InvoicesIndexRoute = InvoicesIndexRouteImport.update({
+  id: '/invoices/',
+  path: '/invoices/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoicesNewRoute = InvoicesNewRouteImport.update({
+  id: '/invoices/new',
+  path: '/invoices/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoicesIdRoute = InvoicesIdRouteImport.update({
+  id: '/invoices/$id',
+  path: '/invoices/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoicesIdIndexRoute = InvoicesIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InvoicesIdRoute,
+} as any)
+const InvoicesIdPreviewRoute = InvoicesIdPreviewRouteImport.update({
+  id: '/preview',
+  path: '/preview',
+  getParentRoute: () => InvoicesIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/invoices/$id': typeof InvoicesIdRouteWithChildren
+  '/invoices/new': typeof InvoicesNewRoute
+  '/invoices/': typeof InvoicesIndexRoute
+  '/invoices/$id/preview': typeof InvoicesIdPreviewRoute
+  '/invoices/$id/': typeof InvoicesIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/invoices/new': typeof InvoicesNewRoute
+  '/invoices': typeof InvoicesIndexRoute
+  '/invoices/$id/preview': typeof InvoicesIdPreviewRoute
+  '/invoices/$id': typeof InvoicesIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/invoices/$id': typeof InvoicesIdRouteWithChildren
+  '/invoices/new': typeof InvoicesNewRoute
+  '/invoices/': typeof InvoicesIndexRoute
+  '/invoices/$id/preview': typeof InvoicesIdPreviewRoute
+  '/invoices/$id/': typeof InvoicesIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/invoices/$id'
+    | '/invoices/new'
+    | '/invoices/'
+    | '/invoices/$id/preview'
+    | '/invoices/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/invoices/new'
+    | '/invoices'
+    | '/invoices/$id/preview'
+    | '/invoices/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/invoices/$id'
+    | '/invoices/new'
+    | '/invoices/'
+    | '/invoices/$id/preview'
+    | '/invoices/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  InvoicesIdRoute: typeof InvoicesIdRouteWithChildren
+  InvoicesNewRoute: typeof InvoicesNewRoute
+  InvoicesIndexRoute: typeof InvoicesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,22 +113,64 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/invoices/': {
+      id: '/invoices/'
+      path: '/invoices'
+      fullPath: '/invoices/'
+      preLoaderRoute: typeof InvoicesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoices/new': {
+      id: '/invoices/new'
+      path: '/invoices/new'
+      fullPath: '/invoices/new'
+      preLoaderRoute: typeof InvoicesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoices/$id': {
+      id: '/invoices/$id'
+      path: '/invoices/$id'
+      fullPath: '/invoices/$id'
+      preLoaderRoute: typeof InvoicesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoices/$id/': {
+      id: '/invoices/$id/'
+      path: '/'
+      fullPath: '/invoices/$id/'
+      preLoaderRoute: typeof InvoicesIdIndexRouteImport
+      parentRoute: typeof InvoicesIdRoute
+    }
+    '/invoices/$id/preview': {
+      id: '/invoices/$id/preview'
+      path: '/preview'
+      fullPath: '/invoices/$id/preview'
+      preLoaderRoute: typeof InvoicesIdPreviewRouteImport
+      parentRoute: typeof InvoicesIdRoute
+    }
   }
 }
 
+interface InvoicesIdRouteChildren {
+  InvoicesIdPreviewRoute: typeof InvoicesIdPreviewRoute
+  InvoicesIdIndexRoute: typeof InvoicesIdIndexRoute
+}
+
+const InvoicesIdRouteChildren: InvoicesIdRouteChildren = {
+  InvoicesIdPreviewRoute: InvoicesIdPreviewRoute,
+  InvoicesIdIndexRoute: InvoicesIdIndexRoute,
+}
+
+const InvoicesIdRouteWithChildren = InvoicesIdRoute._addFileChildren(
+  InvoicesIdRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  InvoicesIdRoute: InvoicesIdRouteWithChildren,
+  InvoicesNewRoute: InvoicesNewRoute,
+  InvoicesIndexRoute: InvoicesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
