@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, createJSONStorage, type StateStorage } from "zustand/middleware";
 import type {
   BusinessDetails,
   ClientDetails,
@@ -218,6 +218,14 @@ export const useInvoiceStore = create<State>()(
     }),
     {
       name: "igp_invoices",
+      skipHydration: true,
+      storage: createJSONStorage(() => {
+        if (typeof window === "undefined") {
+          const noop: StateStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+          return noop;
+        }
+        return window.localStorage;
+      }),
       onRehydrateStorage: () => (state) => {
         if (state) {
           if (!state.invoices || state.invoices.length === 0) {
@@ -229,6 +237,17 @@ export const useInvoiceStore = create<State>()(
     },
   ),
 );
+
+if (typeof window !== "undefined") {
+  void useInvoiceStore.persist.rehydrate();
+  // Seed demo data if nothing was persisted (first visit)
+  setTimeout(() => {
+    const s = useInvoiceStore.getState();
+    if (!s.hydrated) {
+      useInvoiceStore.setState({ invoices: demoInvoices(), hydrated: true });
+    }
+  }, 0);
+}
 
 export function getInvoiceTotal(invoice: Invoice): number {
   return computeInvoiceTotals(invoice).total;
