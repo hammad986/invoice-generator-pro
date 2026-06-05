@@ -1,13 +1,4 @@
-import {
-  Document,
-  Page,
-  Text,
-  View,
-  StyleSheet,
-  Image,
-  Font,
-  pdf,
-} from "@react-pdf/renderer";
+import { Document, Page, Text, View, StyleSheet, Image, Font, pdf } from "@react-pdf/renderer";
 import type { Invoice } from "@/lib/types";
 import { computeInvoiceTotals, formatCurrency, formatDate } from "@/lib/utils";
 
@@ -15,9 +6,18 @@ import { computeInvoiceTotals, formatCurrency, formatDate } from "@/lib/utils";
 Font.register({
   family: "Inter",
   fonts: [
-    { src: "https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.ttf", fontWeight: 400 },
-    { src: "https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.ttf", fontWeight: 600 },
-    { src: "https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.ttf", fontWeight: 700 },
+    {
+      src: "https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.ttf",
+      fontWeight: 400,
+    },
+    {
+      src: "https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.ttf",
+      fontWeight: 600,
+    },
+    {
+      src: "https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.ttf",
+      fontWeight: 700,
+    },
   ],
 });
 
@@ -35,11 +35,45 @@ const s = StyleSheet.create({
   docLabel: { fontSize: 28, fontWeight: 700, color: PRIMARY, textAlign: "right" },
   invNum: { fontSize: 13, fontWeight: 700, textAlign: "right", marginTop: 4 },
   metaLine: { fontSize: 10, color: MUTED, textAlign: "right" },
-  statusBadge: { marginTop: 6, paddingVertical: 3, paddingHorizontal: 6, borderRadius: 3, fontSize: 8, fontWeight: 700, alignSelf: "flex-end", textTransform: "uppercase" },
-  billToBox: { marginTop: 22, paddingLeft: 8, borderLeftWidth: 2, borderLeftColor: PRIMARY, borderLeftStyle: "solid" },
-  billToLabel: { fontSize: 9, color: PRIMARY, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" },
-  divider: { borderBottomWidth: 1, borderBottomColor: BORDER, borderBottomStyle: "solid", marginVertical: 14 },
-  thead: { flexDirection: "row", backgroundColor: PRIMARY, color: "white", paddingVertical: 6, paddingHorizontal: 4, fontSize: 9, fontWeight: 700 },
+  statusBadge: {
+    marginTop: 6,
+    paddingVertical: 3,
+    paddingHorizontal: 6,
+    borderRadius: 3,
+    fontSize: 8,
+    fontWeight: 700,
+    alignSelf: "flex-end",
+    textTransform: "uppercase",
+  },
+  billToBox: {
+    marginTop: 22,
+    paddingLeft: 8,
+    borderLeftWidth: 2,
+    borderLeftColor: PRIMARY,
+    borderLeftStyle: "solid",
+  },
+  billToLabel: {
+    fontSize: 9,
+    color: PRIMARY,
+    fontWeight: 700,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
+  divider: {
+    borderBottomWidth: 1,
+    borderBottomColor: BORDER,
+    borderBottomStyle: "solid",
+    marginVertical: 14,
+  },
+  thead: {
+    flexDirection: "row",
+    backgroundColor: PRIMARY,
+    color: "white",
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+    fontSize: 9,
+    fontWeight: 700,
+  },
   tr: { flexDirection: "row", paddingVertical: 5, paddingHorizontal: 4, fontSize: 9 },
   cellNum: { width: "5%" },
   cellDesc: { width: "50%" },
@@ -54,8 +88,24 @@ const s = StyleSheet.create({
   grandValue: { fontSize: 14, fontWeight: 700, color: PRIMARY },
   notesBox: { marginTop: 22, flexDirection: "row", gap: 18 },
   notesCol: { flex: 1 },
-  notesLabel: { fontSize: 9, color: MUTED, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 },
-  footer: { position: "absolute", bottom: 20, left: 40, right: 40, flexDirection: "row", justifyContent: "space-between", fontSize: 8, color: "#a1a1aa" },
+  notesLabel: {
+    fontSize: 9,
+    color: MUTED,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    marginBottom: 4,
+  },
+  footer: {
+    position: "absolute",
+    bottom: 20,
+    left: 40,
+    right: 40,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    fontSize: 8,
+    color: "#a1a1aa",
+  },
   logo: { height: 48, objectFit: "contain" },
 });
 
@@ -88,12 +138,22 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
               <Text style={s.brandName}>{invoice.from.businessName || "Your Business"}</Text>
             )}
             <View style={{ marginTop: 4 }}>
-              {invoice.from.addressLine1 ? <Text style={s.muted}>{invoice.from.addressLine1}</Text> : null}
-              {invoice.from.addressLine2 ? <Text style={s.muted}>{invoice.from.addressLine2}</Text> : null}
-              <Text style={s.muted}>{[invoice.from.city, invoice.from.state, invoice.from.pincode].filter(Boolean).join(", ")}</Text>
+              {invoice.from.addressLine1 ? (
+                <Text style={s.muted}>{invoice.from.addressLine1}</Text>
+              ) : null}
+              {invoice.from.addressLine2 ? (
+                <Text style={s.muted}>{invoice.from.addressLine2}</Text>
+              ) : null}
+              <Text style={s.muted}>
+                {[invoice.from.city, invoice.from.state, invoice.from.pincode]
+                  .filter(Boolean)
+                  .join(", ")}
+              </Text>
               {invoice.from.email ? <Text style={s.muted}>{invoice.from.email}</Text> : null}
               {invoice.from.phone ? <Text style={s.muted}>{invoice.from.phone}</Text> : null}
-              {invoice.from.gstNumber ? <Text style={s.muted}>GSTIN: {invoice.from.gstNumber}</Text> : null}
+              {invoice.from.gstNumber ? (
+                <Text style={s.muted}>GSTIN: {invoice.from.gstNumber}</Text>
+              ) : null}
             </View>
           </View>
           <View style={{ minWidth: 180 }}>
@@ -101,7 +161,12 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
             <Text style={s.invNum}>{invoice.invoiceNumber}</Text>
             <Text style={s.metaLine}>Issue Date: {formatDate(invoice.issueDate)}</Text>
             <Text style={s.metaLine}>Due Date: {formatDate(invoice.dueDate)}</Text>
-            <Text style={[s.statusBadge, { backgroundColor: STATUS_BG[invoice.status], color: STATUS_FG[invoice.status] }]}>
+            <Text
+              style={[
+                s.statusBadge,
+                { backgroundColor: STATUS_BG[invoice.status], color: STATUS_FG[invoice.status] },
+              ]}
+            >
               {invoice.status}
             </Text>
           </View>
@@ -110,10 +175,16 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
         {/* Bill To */}
         <View style={s.billToBox}>
           <Text style={s.billToLabel}>Bill To</Text>
-          <Text style={{ fontSize: 12, fontWeight: 700, marginTop: 3 }}>{invoice.to.name || "Client name"}</Text>
-          {invoice.to.companyName ? <Text style={{ fontSize: 11 }}>{invoice.to.companyName}</Text> : null}
+          <Text style={{ fontSize: 12, fontWeight: 700, marginTop: 3 }}>
+            {invoice.to.name || "Client name"}
+          </Text>
+          {invoice.to.companyName ? (
+            <Text style={{ fontSize: 11 }}>{invoice.to.companyName}</Text>
+          ) : null}
           {invoice.to.addressLine1 ? <Text style={s.muted}>{invoice.to.addressLine1}</Text> : null}
-          <Text style={s.muted}>{[invoice.to.city, invoice.to.state, invoice.to.pincode].filter(Boolean).join(", ")}</Text>
+          <Text style={s.muted}>
+            {[invoice.to.city, invoice.to.state, invoice.to.pincode].filter(Boolean).join(", ")}
+          </Text>
           {invoice.to.email ? <Text style={s.muted}>{invoice.to.email}</Text> : null}
           {invoice.to.phone ? <Text style={s.muted}>{invoice.to.phone}</Text> : null}
           {invoice.to.gstNumber ? <Text style={s.muted}>GSTIN: {invoice.to.gstNumber}</Text> : null}
@@ -135,7 +206,9 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
             <Text style={s.cellDesc}>{it.description || "—"}</Text>
             <Text style={s.cellQty}>{it.qty}</Text>
             <Text style={s.cellRate}>{formatCurrency(it.rate, invoice.currency)}</Text>
-            <Text style={s.cellAmt}>{formatCurrency((it.qty || 0) * (it.rate || 0), invoice.currency)}</Text>
+            <Text style={s.cellAmt}>
+              {formatCurrency((it.qty || 0) * (it.rate || 0), invoice.currency)}
+            </Text>
           </View>
         ))}
 
@@ -150,7 +223,9 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
               <Text style={s.totalLabel}>
                 Discount{invoice.discount.type === "percent" ? ` (${invoice.discount.value}%)` : ""}
               </Text>
-              <Text style={[s.totalValue, { color: "#dc2626" }]}>- {formatCurrency(discountAmount, invoice.currency)}</Text>
+              <Text style={[s.totalValue, { color: "#dc2626" }]}>
+                - {formatCurrency(discountAmount, invoice.currency)}
+              </Text>
             </View>
           )}
           {invoice.taxRate > 0 && (
@@ -159,7 +234,14 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
               <Text style={s.totalValue}>{formatCurrency(taxAmount, invoice.currency)}</Text>
             </View>
           )}
-          <View style={{ borderBottomWidth: 1, borderBottomColor: BORDER, borderBottomStyle: "solid", marginVertical: 4 }} />
+          <View
+            style={{
+              borderBottomWidth: 1,
+              borderBottomColor: BORDER,
+              borderBottomStyle: "solid",
+              marginVertical: 4,
+            }}
+          />
           <View style={s.totalRow}>
             <Text style={s.grandLabel}>Total</Text>
             <Text style={s.grandValue}>{formatCurrency(total, invoice.currency)}</Text>

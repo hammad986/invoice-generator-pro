@@ -13,15 +13,24 @@ function EditInvoice() {
   const invoice = useInvoiceStore((s) => s.invoices.find((i) => i.id === id));
 
   if (!hydrated) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">Loading…</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">
+        Loading…
+      </div>
+    );
   }
   if (!invoice) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="text-center max-w-sm">
           <h1 className="text-lg font-semibold">Invoice not found</h1>
-          <p className="text-sm text-muted-foreground mt-1">It may have been deleted or the link is invalid.</p>
-          <Link to="/invoices" className="inline-flex mt-4 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm hover:bg-primary/90">
+          <p className="text-sm text-muted-foreground mt-1">
+            It may have been deleted or the link is invalid.
+          </p>
+          <Link
+            to="/invoices"
+            className="inline-flex mt-4 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm hover:bg-primary/90"
+          >
             Back to Invoices
           </Link>
         </div>

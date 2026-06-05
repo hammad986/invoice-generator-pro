@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useInvoiceStore, blankInvoice } from "@/lib/store";
+import { useInvoiceStore } from "@/lib/store";
 
 export const Route = createFileRoute("/invoices/new")({
   head: () => ({ meta: [{ title: "New Invoice — Invoice Generator Pro" }] }),
@@ -10,16 +10,15 @@ export const Route = createFileRoute("/invoices/new")({
 function NewInvoice() {
   const navigate = useNavigate();
   const hydrated = useInvoiceStore((s) => s.hydrated);
-  const invoices = useInvoiceStore((s) => s.invoices);
   const createInvoice = useInvoiceStore((s) => s.createInvoice);
   const created = useRef(false);
 
   useEffect(() => {
     if (!hydrated || created.current) return;
     created.current = true;
-    const inv = createInvoice(blankInvoice("invoice", invoices));
+    const inv = createInvoice({ type: "invoice" });
     navigate({ to: "/invoices/$id", params: { id: inv.id }, replace: true });
-  }, [hydrated, invoices, createInvoice, navigate]);
+  }, [hydrated, createInvoice, navigate]);
 
   return (
     <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">

@@ -10,7 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { LivePreview } from "./live-preview";
 
@@ -29,7 +35,7 @@ export function InvoiceEditor({ invoice: initial }: Props) {
   useEffect(() => {
     setDraft(initial);
     firstRender.current = true;
-  }, [initial.id]);
+  }, [initial]);
 
   // Debounced auto-save
   useEffect(() => {
@@ -69,7 +75,8 @@ export function InvoiceEditor({ invoice: initial }: Props) {
   function handleSave() {
     if (!draft.from.businessName.trim()) return toast.error("Business name is required");
     if (!draft.to.name.trim()) return toast.error("Client name is required");
-    if (!draft.items.some((i) => i.description.trim())) return toast.error("Add at least one line item");
+    if (!draft.items.some((i) => i.description.trim()))
+      return toast.error("Add at least one line item");
     updateInvoice(draft.id, draft);
     setSavingState("saved");
     toast.success("Invoice saved");
@@ -95,7 +102,12 @@ export function InvoiceEditor({ invoice: initial }: Props) {
       {/* Top bar */}
       <header className="h-14 border-b border-border flex items-center justify-between px-4 md:px-6 shrink-0 no-print">
         <div className="flex items-center gap-3 min-w-0">
-          <Button variant="ghost" size="sm" onClick={() => navigate({ to: "/invoices" })} className="gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate({ to: "/invoices" })}
+            className="gap-1.5"
+          >
             <ArrowLeft className="h-4 w-4" />
             <span className="hidden sm:inline">Invoices</span>
           </Button>
@@ -141,7 +153,15 @@ export function InvoiceEditor({ invoice: initial }: Props) {
 }
 
 /* ---------- Card primitive ---------- */
-function Card({ title, children, description }: { title: string; description?: string; children: React.ReactNode }) {
+function Card({
+  title,
+  children,
+  description,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="rounded-xl border border-border bg-card p-4 md:p-5">
       <div className="mb-4">
@@ -153,7 +173,15 @@ function Card({ title, children, description }: { title: string; description?: s
   );
 }
 
-function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+function Field({
+  label,
+  children,
+  className,
+}: {
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <div className={cn("space-y-1.5", className)}>
       <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
@@ -177,7 +205,9 @@ function SectionMeta({ draft, patch }: { draft: Invoice; patch: (p: Partial<Invo
             }}
             className={cn(
               "px-3 py-1 text-xs font-medium rounded transition-colors capitalize",
-              draft.type === t ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              draft.type === t
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {t}
@@ -186,11 +216,16 @@ function SectionMeta({ draft, patch }: { draft: Invoice; patch: (p: Partial<Invo
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label="Number">
-          <Input value={draft.invoiceNumber} onChange={(e) => patch({ invoiceNumber: e.target.value })} />
+          <Input
+            value={draft.invoiceNumber}
+            onChange={(e) => patch({ invoiceNumber: e.target.value })}
+          />
         </Field>
         <Field label="Status">
           <Select value={draft.status} onValueChange={(v) => patch({ status: v as InvoiceStatus })}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="draft">Draft</SelectItem>
               <SelectItem value="sent">Sent</SelectItem>
@@ -203,11 +238,17 @@ function SectionMeta({ draft, patch }: { draft: Invoice; patch: (p: Partial<Invo
           <Input
             type="date"
             value={draft.issueDate}
-            onChange={(e) => patch({ issueDate: e.target.value, dueDate: addDays(e.target.value, 15) })}
+            onChange={(e) =>
+              patch({ issueDate: e.target.value, dueDate: addDays(e.target.value, 15) })
+            }
           />
         </Field>
         <Field label="Due Date">
-          <Input type="date" value={draft.dueDate} onChange={(e) => patch({ dueDate: e.target.value })} />
+          <Input
+            type="date"
+            value={draft.dueDate}
+            onChange={(e) => patch({ dueDate: e.target.value })}
+          />
         </Field>
       </div>
     </Card>
@@ -216,7 +257,8 @@ function SectionMeta({ draft, patch }: { draft: Invoice; patch: (p: Partial<Invo
 
 /* ---------- From ---------- */
 function SectionFrom({ draft, patch }: { draft: Invoice; patch: (p: Partial<Invoice>) => void }) {
-  const fromPatch = (k: keyof Invoice["from"], v: string) => patch({ from: { ...draft.from, [k]: v } });
+  const fromPatch = (k: keyof Invoice["from"], v: string) =>
+    patch({ from: { ...draft.from, [k]: v } });
 
   function handleLogo(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -231,8 +273,17 @@ function SectionFrom({ draft, patch }: { draft: Invoice; patch: (p: Partial<Invo
       <div className="mb-4">
         {draft.from.logo ? (
           <div className="flex items-center gap-3">
-            <img src={draft.from.logo} alt="logo" className="h-14 w-auto rounded border border-border bg-muted/30 object-contain p-1" />
-            <Button variant="ghost" size="sm" onClick={() => fromPatch("logo", "")} className="gap-1">
+            <img
+              src={draft.from.logo}
+              alt="logo"
+              className="h-14 w-auto rounded border border-border bg-muted/30 object-contain p-1"
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => fromPatch("logo", "")}
+              className="gap-1"
+            >
               <X className="h-3.5 w-3.5" /> Remove
             </Button>
           </div>
@@ -245,20 +296,62 @@ function SectionFrom({ draft, patch }: { draft: Invoice; patch: (p: Partial<Invo
         )}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Field label="Business Name"><Input value={draft.from.businessName} onChange={(e) => fromPatch("businessName", e.target.value)} /></Field>
-        <Field label="Owner Name"><Input value={draft.from.ownerName} onChange={(e) => fromPatch("ownerName", e.target.value)} /></Field>
-        <Field label="Email"><Input type="email" value={draft.from.email} onChange={(e) => fromPatch("email", e.target.value)} /></Field>
-        <Field label="Phone"><Input value={draft.from.phone} onChange={(e) => fromPatch("phone", e.target.value)} /></Field>
-        <Field label="Address Line 1" className="sm:col-span-2"><Input value={draft.from.addressLine1} onChange={(e) => fromPatch("addressLine1", e.target.value)} /></Field>
-        <Field label="Address Line 2" className="sm:col-span-2"><Input value={draft.from.addressLine2} onChange={(e) => fromPatch("addressLine2", e.target.value)} /></Field>
+        <Field label="Business Name">
+          <Input
+            value={draft.from.businessName}
+            onChange={(e) => fromPatch("businessName", e.target.value)}
+          />
+        </Field>
+        <Field label="Owner Name">
+          <Input
+            value={draft.from.ownerName}
+            onChange={(e) => fromPatch("ownerName", e.target.value)}
+          />
+        </Field>
+        <Field label="Email">
+          <Input
+            type="email"
+            value={draft.from.email}
+            onChange={(e) => fromPatch("email", e.target.value)}
+          />
+        </Field>
+        <Field label="Phone">
+          <Input value={draft.from.phone} onChange={(e) => fromPatch("phone", e.target.value)} />
+        </Field>
+        <Field label="Address Line 1" className="sm:col-span-2">
+          <Input
+            value={draft.from.addressLine1}
+            onChange={(e) => fromPatch("addressLine1", e.target.value)}
+          />
+        </Field>
+        <Field label="Address Line 2" className="sm:col-span-2">
+          <Input
+            value={draft.from.addressLine2}
+            onChange={(e) => fromPatch("addressLine2", e.target.value)}
+          />
+        </Field>
       </div>
       <div className="grid grid-cols-3 gap-3 mt-3">
-        <Field label="City"><Input value={draft.from.city} onChange={(e) => fromPatch("city", e.target.value)} /></Field>
-        <Field label="State"><Input value={draft.from.state} onChange={(e) => fromPatch("state", e.target.value)} /></Field>
-        <Field label="Pincode"><Input value={draft.from.pincode} onChange={(e) => fromPatch("pincode", e.target.value)} /></Field>
+        <Field label="City">
+          <Input value={draft.from.city} onChange={(e) => fromPatch("city", e.target.value)} />
+        </Field>
+        <Field label="State">
+          <Input value={draft.from.state} onChange={(e) => fromPatch("state", e.target.value)} />
+        </Field>
+        <Field label="Pincode">
+          <Input
+            value={draft.from.pincode}
+            onChange={(e) => fromPatch("pincode", e.target.value)}
+          />
+        </Field>
       </div>
       <div className="mt-3">
-        <Field label="GST Number (optional)"><Input value={draft.from.gstNumber} onChange={(e) => fromPatch("gstNumber", e.target.value)} /></Field>
+        <Field label="GST Number (optional)">
+          <Input
+            value={draft.from.gstNumber}
+            onChange={(e) => fromPatch("gstNumber", e.target.value)}
+          />
+        </Field>
       </div>
     </Card>
   );
@@ -270,19 +363,50 @@ function SectionTo({ draft, patch }: { draft: Invoice; patch: (p: Partial<Invoic
   return (
     <Card title="Bill To — Client">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Field label="Client Name"><Input value={draft.to.name} onChange={(e) => toPatch("name", e.target.value)} /></Field>
-        <Field label="Company Name"><Input value={draft.to.companyName} onChange={(e) => toPatch("companyName", e.target.value)} /></Field>
-        <Field label="Email"><Input type="email" value={draft.to.email} onChange={(e) => toPatch("email", e.target.value)} /></Field>
-        <Field label="Phone"><Input value={draft.to.phone} onChange={(e) => toPatch("phone", e.target.value)} /></Field>
-        <Field label="Address" className="sm:col-span-2"><Input value={draft.to.addressLine1} onChange={(e) => toPatch("addressLine1", e.target.value)} /></Field>
+        <Field label="Client Name">
+          <Input value={draft.to.name} onChange={(e) => toPatch("name", e.target.value)} />
+        </Field>
+        <Field label="Company Name">
+          <Input
+            value={draft.to.companyName}
+            onChange={(e) => toPatch("companyName", e.target.value)}
+          />
+        </Field>
+        <Field label="Email">
+          <Input
+            type="email"
+            value={draft.to.email}
+            onChange={(e) => toPatch("email", e.target.value)}
+          />
+        </Field>
+        <Field label="Phone">
+          <Input value={draft.to.phone} onChange={(e) => toPatch("phone", e.target.value)} />
+        </Field>
+        <Field label="Address" className="sm:col-span-2">
+          <Input
+            value={draft.to.addressLine1}
+            onChange={(e) => toPatch("addressLine1", e.target.value)}
+          />
+        </Field>
       </div>
       <div className="grid grid-cols-3 gap-3 mt-3">
-        <Field label="City"><Input value={draft.to.city} onChange={(e) => toPatch("city", e.target.value)} /></Field>
-        <Field label="State"><Input value={draft.to.state} onChange={(e) => toPatch("state", e.target.value)} /></Field>
-        <Field label="Pincode"><Input value={draft.to.pincode} onChange={(e) => toPatch("pincode", e.target.value)} /></Field>
+        <Field label="City">
+          <Input value={draft.to.city} onChange={(e) => toPatch("city", e.target.value)} />
+        </Field>
+        <Field label="State">
+          <Input value={draft.to.state} onChange={(e) => toPatch("state", e.target.value)} />
+        </Field>
+        <Field label="Pincode">
+          <Input value={draft.to.pincode} onChange={(e) => toPatch("pincode", e.target.value)} />
+        </Field>
       </div>
       <div className="mt-3">
-        <Field label="GST Number (optional)"><Input value={draft.to.gstNumber} onChange={(e) => toPatch("gstNumber", e.target.value)} /></Field>
+        <Field label="GST Number (optional)">
+          <Input
+            value={draft.to.gstNumber}
+            onChange={(e) => toPatch("gstNumber", e.target.value)}
+          />
+        </Field>
       </div>
     </Card>
   );
@@ -300,7 +424,9 @@ function SectionItems({ draft, patch }: { draft: Invoice; patch: (p: Partial<Inv
     patch({ items });
   }
   function add() {
-    patch({ items: [...draft.items, { id: generateId(), description: "", qty: 1, rate: 0, amount: 0 }] });
+    patch({
+      items: [...draft.items, { id: generateId(), description: "", qty: 1, rate: 0, amount: 0 }],
+    });
   }
   function remove(idx: number) {
     if (draft.items.length <= 1) {
@@ -329,13 +455,30 @@ function SectionItems({ draft, patch }: { draft: Invoice; patch: (p: Partial<Inv
               <tr key={it.id} className="border-t border-border">
                 <td className="py-2 px-1 text-xs text-muted-foreground">{i + 1}</td>
                 <td className="py-2 px-1">
-                  <Input value={it.description} placeholder="Item or service" onChange={(e) => update(i, "description", e.target.value)} />
+                  <Input
+                    value={it.description}
+                    placeholder="Item or service"
+                    onChange={(e) => update(i, "description", e.target.value)}
+                  />
                 </td>
                 <td className="py-2 px-1">
-                  <Input type="number" min={1} value={it.qty} onChange={(e) => update(i, "qty", Number(e.target.value))} className="text-right" />
+                  <Input
+                    type="number"
+                    min={1}
+                    value={it.qty}
+                    onChange={(e) => update(i, "qty", Number(e.target.value))}
+                    className="text-right"
+                  />
                 </td>
                 <td className="py-2 px-1">
-                  <Input type="number" min={0} step="0.01" value={it.rate} onChange={(e) => update(i, "rate", Number(e.target.value))} className="text-right" />
+                  <Input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={it.rate}
+                    onChange={(e) => update(i, "rate", Number(e.target.value))}
+                    className="text-right"
+                  />
                 </td>
                 <td className="py-2 px-1 text-right text-sm tabular-nums">
                   {formatCurrency((it.qty || 0) * (it.rate || 0), draft.currency)}
@@ -369,7 +512,9 @@ function SectionTotals({ draft, patch }: { draft: Invoice; patch: (p: Partial<In
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label="Currency">
           <Select value={draft.currency} onValueChange={(v) => patch({ currency: v as Currency })}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="INR">INR (₹)</SelectItem>
               <SelectItem value="USD">USD ($)</SelectItem>
@@ -378,11 +523,18 @@ function SectionTotals({ draft, patch }: { draft: Invoice; patch: (p: Partial<In
           </Select>
         </Field>
         <Field label="Tax / GST">
-          <Select value={String(draft.taxRate)} onValueChange={(v) => patch({ taxRate: Number(v) })}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+          <Select
+            value={String(draft.taxRate)}
+            onValueChange={(v) => patch({ taxRate: Number(v) })}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               {[0, 5, 12, 18, 28].map((n) => (
-                <SelectItem key={n} value={String(n)}>{n}%</SelectItem>
+                <SelectItem key={n} value={String(n)}>
+                  {n}%
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -409,7 +561,9 @@ function SectionTotals({ draft, patch }: { draft: Invoice; patch: (p: Partial<In
             type="number"
             min={0}
             value={draft.discount.value}
-            onChange={(e) => patch({ discount: { ...draft.discount, value: Number(e.target.value) } })}
+            onChange={(e) =>
+              patch({ discount: { ...draft.discount, value: Number(e.target.value) } })
+            }
             className="max-w-32"
           />
         </div>
@@ -418,19 +572,38 @@ function SectionTotals({ draft, patch }: { draft: Invoice; patch: (p: Partial<In
       <div className="mt-5 space-y-1.5 text-sm border-t border-border pt-4">
         <Row label="Subtotal" value={formatCurrency(totals.subtotal, draft.currency)} />
         {totals.discountAmount > 0 && (
-          <Row label="Discount" value={`- ${formatCurrency(totals.discountAmount, draft.currency)}`} valueClass="text-destructive" />
+          <Row
+            label="Discount"
+            value={`- ${formatCurrency(totals.discountAmount, draft.currency)}`}
+            valueClass="text-destructive"
+          />
         )}
-        {draft.taxRate > 0 && <Row label={`Tax (${draft.taxRate}%)`} value={formatCurrency(totals.taxAmount, draft.currency)} />}
+        {draft.taxRate > 0 && (
+          <Row
+            label={`Tax (${draft.taxRate}%)`}
+            value={formatCurrency(totals.taxAmount, draft.currency)}
+          />
+        )}
         <div className="flex justify-between items-baseline pt-2 mt-2 border-t border-border">
           <span className="text-sm font-semibold">Total</span>
-          <span className="text-xl font-bold text-primary tabular-nums">{formatCurrency(totals.total, draft.currency)}</span>
+          <span className="text-xl font-bold text-primary tabular-nums">
+            {formatCurrency(totals.total, draft.currency)}
+          </span>
         </div>
       </div>
     </Card>
   );
 }
 
-function Row({ label, value, valueClass = "" }: { label: string; value: string; valueClass?: string }) {
+function Row({
+  label,
+  value,
+  valueClass = "",
+}: {
+  label: string;
+  value: string;
+  valueClass?: string;
+}) {
   return (
     <div className="flex justify-between text-sm">
       <span className="text-muted-foreground">{label}</span>
@@ -440,15 +613,31 @@ function Row({ label, value, valueClass = "" }: { label: string; value: string; 
 }
 
 /* ---------- Additional ---------- */
-function SectionAdditional({ draft, patch }: { draft: Invoice; patch: (p: Partial<Invoice>) => void }) {
+function SectionAdditional({
+  draft,
+  patch,
+}: {
+  draft: Invoice;
+  patch: (p: Partial<Invoice>) => void;
+}) {
   return (
     <Card title="Additional">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <Field label="Notes">
-          <Textarea rows={4} value={draft.notes} onChange={(e) => patch({ notes: e.target.value })} placeholder="Thank you for your business!" />
+          <Textarea
+            rows={4}
+            value={draft.notes}
+            onChange={(e) => patch({ notes: e.target.value })}
+            placeholder="Thank you for your business!"
+          />
         </Field>
         <Field label="Bank Details">
-          <Textarea rows={4} value={draft.bankDetails} onChange={(e) => patch({ bankDetails: e.target.value })} placeholder={"Bank: HDFC Bank\nAcc No: XXXX\nIFSC: HDFC0001234"} />
+          <Textarea
+            rows={4}
+            value={draft.bankDetails}
+            onChange={(e) => patch({ bankDetails: e.target.value })}
+            placeholder={"Bank: HDFC Bank\nAcc No: XXXX\nIFSC: HDFC0001234"}
+          />
         </Field>
       </div>
     </Card>

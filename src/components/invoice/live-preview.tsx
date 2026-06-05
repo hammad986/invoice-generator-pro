@@ -15,22 +15,34 @@ export function LivePreview({ invoice }: { invoice: Invoice }) {
   };
 
   return (
-    <div className="bg-white text-zinc-900 shadow-sm border border-zinc-200 rounded-md mx-auto"
-      style={{ width: "100%", maxWidth: 720, aspectRatio: "595 / 842", padding: "40px", fontSize: 11, lineHeight: 1.45 }}>
+    <div
+      className="bg-white text-zinc-900 shadow-sm border border-zinc-200 rounded-md mx-auto"
+      style={{
+        width: "100%",
+        maxWidth: 720,
+        aspectRatio: "595 / 842",
+        padding: "40px",
+        fontSize: 11,
+        lineHeight: 1.45,
+      }}
+    >
       {/* Header */}
       <div className="flex justify-between items-start gap-6">
         <div className="flex-1 min-w-0">
           {invoice.from.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img src={invoice.from.logo} alt="" style={{ height: 48, objectFit: "contain" }} />
           ) : (
-            <div className="text-[18px] font-bold text-zinc-900">{invoice.from.businessName || "Your Business"}</div>
+            <div className="text-[18px] font-bold text-zinc-900">
+              {invoice.from.businessName || "Your Business"}
+            </div>
           )}
           <div className="mt-1 text-[10px] text-zinc-500 space-y-0.5">
             {invoice.from.addressLine1 && <div>{invoice.from.addressLine1}</div>}
             {invoice.from.addressLine2 && <div>{invoice.from.addressLine2}</div>}
             <div>
-              {[invoice.from.city, invoice.from.state, invoice.from.pincode].filter(Boolean).join(", ")}
+              {[invoice.from.city, invoice.from.state, invoice.from.pincode]
+                .filter(Boolean)
+                .join(", ")}
             </div>
             {invoice.from.email && <div>{invoice.from.email}</div>}
             {invoice.from.phone && <div>{invoice.from.phone}</div>}
@@ -38,11 +50,17 @@ export function LivePreview({ invoice }: { invoice: Invoice }) {
           </div>
         </div>
         <div className="text-right">
-          <div className="text-[26px] font-bold tracking-tight" style={{ color: "#6366f1" }}>{docLabel}</div>
+          <div className="text-[26px] font-bold tracking-tight" style={{ color: "#6366f1" }}>
+            {docLabel}
+          </div>
           <div className="text-[12px] font-semibold mt-1">{invoice.invoiceNumber}</div>
-          <div className="text-[10px] text-zinc-600 mt-1">Issue: {formatDate(invoice.issueDate)}</div>
+          <div className="text-[10px] text-zinc-600 mt-1">
+            Issue: {formatDate(invoice.issueDate)}
+          </div>
           <div className="text-[10px] text-zinc-600">Due: {formatDate(invoice.dueDate)}</div>
-          <span className={`inline-block mt-2 px-2 py-0.5 rounded text-[9px] font-semibold uppercase ${statusColor[invoice.status]}`}>
+          <span
+            className={`inline-block mt-2 px-2 py-0.5 rounded text-[9px] font-semibold uppercase ${statusColor[invoice.status]}`}
+          >
             {invoice.status}
           </span>
         </div>
@@ -50,12 +68,19 @@ export function LivePreview({ invoice }: { invoice: Invoice }) {
 
       {/* Bill To */}
       <div className="mt-6 pl-3 border-l-2" style={{ borderColor: "#6366f1" }}>
-        <div className="text-[9px] uppercase tracking-wider font-semibold" style={{ color: "#6366f1" }}>Bill To</div>
+        <div
+          className="text-[9px] uppercase tracking-wider font-semibold"
+          style={{ color: "#6366f1" }}
+        >
+          Bill To
+        </div>
         <div className="text-[12px] font-semibold mt-1">{invoice.to.name || "Client name"}</div>
         {invoice.to.companyName && <div className="text-[11px]">{invoice.to.companyName}</div>}
         <div className="text-[10px] text-zinc-500 mt-0.5 space-y-0.5">
           {invoice.to.addressLine1 && <div>{invoice.to.addressLine1}</div>}
-          <div>{[invoice.to.city, invoice.to.state, invoice.to.pincode].filter(Boolean).join(", ")}</div>
+          <div>
+            {[invoice.to.city, invoice.to.state, invoice.to.pincode].filter(Boolean).join(", ")}
+          </div>
           {invoice.to.email && <div>{invoice.to.email}</div>}
           {invoice.to.phone && <div>{invoice.to.phone}</div>}
           {invoice.to.gstNumber && <div>GSTIN: {invoice.to.gstNumber}</div>}
@@ -68,21 +93,37 @@ export function LivePreview({ invoice }: { invoice: Invoice }) {
       <table className="w-full" style={{ fontSize: 10 }}>
         <thead>
           <tr style={{ background: "#6366f1", color: "white" }}>
-            <th className="text-left py-2 px-2 font-semibold" style={{ width: "5%" }}>#</th>
-            <th className="text-left py-2 px-2 font-semibold" style={{ width: "50%" }}>Description</th>
-            <th className="text-right py-2 px-2 font-semibold" style={{ width: "10%" }}>Qty</th>
-            <th className="text-right py-2 px-2 font-semibold" style={{ width: "17.5%" }}>Rate</th>
-            <th className="text-right py-2 px-2 font-semibold" style={{ width: "17.5%" }}>Amount</th>
+            <th className="text-left py-2 px-2 font-semibold" style={{ width: "5%" }}>
+              #
+            </th>
+            <th className="text-left py-2 px-2 font-semibold" style={{ width: "50%" }}>
+              Description
+            </th>
+            <th className="text-right py-2 px-2 font-semibold" style={{ width: "10%" }}>
+              Qty
+            </th>
+            <th className="text-right py-2 px-2 font-semibold" style={{ width: "17.5%" }}>
+              Rate
+            </th>
+            <th className="text-right py-2 px-2 font-semibold" style={{ width: "17.5%" }}>
+              Amount
+            </th>
           </tr>
         </thead>
         <tbody>
           {invoice.items.map((it, i) => (
             <tr key={it.id} style={{ background: i % 2 === 0 ? "white" : "#f9fafb" }}>
               <td className="py-1.5 px-2">{i + 1}</td>
-              <td className="py-1.5 px-2">{it.description || <span className="text-zinc-400">—</span>}</td>
+              <td className="py-1.5 px-2">
+                {it.description || <span className="text-zinc-400">—</span>}
+              </td>
               <td className="py-1.5 px-2 text-right">{it.qty}</td>
-              <td className="py-1.5 px-2 text-right">{formatCurrency(it.rate, invoice.currency)}</td>
-              <td className="py-1.5 px-2 text-right">{formatCurrency((it.qty || 0) * (it.rate || 0), invoice.currency)}</td>
+              <td className="py-1.5 px-2 text-right">
+                {formatCurrency(it.rate, invoice.currency)}
+              </td>
+              <td className="py-1.5 px-2 text-right">
+                {formatCurrency((it.qty || 0) * (it.rate || 0), invoice.currency)}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -100,7 +141,10 @@ export function LivePreview({ invoice }: { invoice: Invoice }) {
             />
           )}
           {invoice.taxRate > 0 && (
-            <Row label={`Tax (${invoice.taxRate}%)`} value={formatCurrency(taxAmount, invoice.currency)} />
+            <Row
+              label={`Tax (${invoice.taxRate}%)`}
+              value={formatCurrency(taxAmount, invoice.currency)}
+            />
           )}
           <div className="border-t border-zinc-200 my-1.5" />
           <div className="flex justify-between items-baseline">
@@ -117,13 +161,17 @@ export function LivePreview({ invoice }: { invoice: Invoice }) {
         <div className="mt-6 grid grid-cols-2 gap-6 text-[10px]">
           {invoice.notes && (
             <div>
-              <div className="text-[9px] uppercase tracking-wider font-semibold text-zinc-500">Notes</div>
+              <div className="text-[9px] uppercase tracking-wider font-semibold text-zinc-500">
+                Notes
+              </div>
               <p className="mt-1 whitespace-pre-wrap text-zinc-700">{invoice.notes}</p>
             </div>
           )}
           {invoice.bankDetails && (
             <div>
-              <div className="text-[9px] uppercase tracking-wider font-semibold text-zinc-500">Bank Details</div>
+              <div className="text-[9px] uppercase tracking-wider font-semibold text-zinc-500">
+                Bank Details
+              </div>
               <p className="mt-1 whitespace-pre-wrap text-zinc-700">{invoice.bankDetails}</p>
             </div>
           )}
@@ -137,7 +185,15 @@ export function LivePreview({ invoice }: { invoice: Invoice }) {
   );
 }
 
-function Row({ label, value, valueClass = "" }: { label: string; value: string; valueClass?: string }) {
+function Row({
+  label,
+  value,
+  valueClass = "",
+}: {
+  label: string;
+  value: string;
+  valueClass?: string;
+}) {
   return (
     <div className="flex justify-between">
       <span className="text-zinc-500">{label}</span>

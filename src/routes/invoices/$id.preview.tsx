@@ -34,12 +34,18 @@ function PreviewPage() {
   }
 
   if (!hydrated) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">Loading…</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">
+        Loading…
+      </div>
+    );
   }
   if (!invoice) {
     return (
       <div className="min-h-screen flex items-center justify-center text-sm">
-        <Link to="/invoices" className="text-primary underline">Invoice not found · back to list</Link>
+        <Link to="/invoices" className="text-primary underline">
+          Invoice not found · back to list
+        </Link>
       </div>
     );
   }
@@ -48,12 +54,17 @@ function PreviewPage() {
     <div className="min-h-screen bg-muted/40">
       <header className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b border-border no-print">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link to="/invoices" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <Link
+            to="/invoices"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          >
             <ArrowLeft className="h-4 w-4" /> Back
           </Link>
           <div className="flex items-center gap-2">
             <Link to="/invoices/$id" params={{ id: invoice.id }}>
-              <Button variant="outline" size="sm" className="gap-1.5"><Edit className="h-4 w-4" /> Edit</Button>
+              <Button variant="outline" size="sm" className="gap-1.5">
+                <Edit className="h-4 w-4" /> Edit
+              </Button>
             </Link>
             <Button variant="outline" size="sm" onClick={() => window.print()} className="gap-1.5">
               <Printer className="h-4 w-4" /> Print

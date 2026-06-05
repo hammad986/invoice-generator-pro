@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { FileText, Plus, LayoutDashboard, Settings } from "lucide-react";
+import { FileText, Plus, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SettingsDialog } from "./settings-dialog";
 
 const nav = [
   { to: "/invoices", label: "Invoices", icon: FileText },
@@ -20,10 +21,7 @@ export function Sidebar() {
       <nav className="flex-1 p-3 space-y-1">
         {nav.map((item) => {
           const Icon = item.icon;
-          const active =
-            item.to === "/invoices"
-              ? pathname === "/invoices"
-              : pathname === item.to;
+          const active = item.to === "/invoices" ? pathname === "/invoices" : pathname === item.to;
           return (
             <Link
               key={item.to}
@@ -42,10 +40,8 @@ export function Sidebar() {
         })}
       </nav>
       <div className="p-3 border-t border-sidebar-border">
-        <div className="flex items-center gap-2 px-3 py-2 text-xs text-sidebar-foreground/60">
-          <Settings className="h-3.5 w-3.5" />
-          Aetherion Labs
-        </div>
+        <SettingsDialog />
+        <div className="px-3 pt-2 text-[11px] text-sidebar-foreground/45">Aetherion Labs</div>
       </div>
     </aside>
   );

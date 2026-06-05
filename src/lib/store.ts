@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage, type StateStorage } from "zustand/middleware";
 import type {
+  AppSettings,
   BusinessDetails,
   ClientDetails,
   Invoice,
@@ -9,7 +10,7 @@ import type {
 } from "./types";
 import { computeInvoiceTotals, generateId, todayISO, addDays } from "./utils";
 
-const DEFAULT_BUSINESS: BusinessDetails = {
+export const DEFAULT_BUSINESS: BusinessDetails = {
   businessName: "Aetherion Labs",
   ownerName: "Hammad Khan",
   email: "hello@aetherionlabs.com",
@@ -21,6 +22,15 @@ const DEFAULT_BUSINESS: BusinessDetails = {
   pincode: "500001",
   gstNumber: "36AAACA1234A1Z5",
   logo: "",
+};
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  business: DEFAULT_BUSINESS,
+  defaultCurrency: "INR",
+  defaultTaxRate: 18,
+  defaultDueDays: 15,
+  defaultNotes: "Thank you for your business!",
+  defaultBankDetails: "Bank: HDFC Bank\nAcc No: XXXXXXXX\nIFSC: HDFC0001234",
 };
 
 const EMPTY_CLIENT: ClientDetails = {
@@ -55,7 +65,11 @@ function nextNumber(invoices: Invoice[], type: InvoiceType): string {
 
 function demoInvoices(): Invoice[] {
   const now = new Date().toISOString();
-  const base = (id: string, num: string, type: InvoiceType): Pick<Invoice, "id" | "invoiceNumber" | "type" | "from" | "createdAt" | "updatedAt"> => ({
+  const base = (
+    id: string,
+    num: string,
+    type: InvoiceType,
+  ): Pick<Invoice, "id" | "invoiceNumber" | "type" | "from" | "createdAt" | "updatedAt"> => ({
     id,
     invoiceNumber: num,
     type,
@@ -148,7 +162,11 @@ function demoInvoices(): Invoice[] {
   ];
 }
 
-export function blankInvoice(type: InvoiceType, invoices: Invoice[]): Invoice {
+export function blankInvoice(
+  type: InvoiceType,
+  invoices: Invoice[],
+  settings: AppSettings = DEFAULT_SETTINGS,
+): Invoice {
   const now = new Date().toISOString();
   const issue = todayISO();
   return {
@@ -157,15 +175,15 @@ export function blankInvoice(type: InvoiceType, invoices: Invoice[]): Invoice {
     type,
     status: "draft",
     issueDate: issue,
-    dueDate: addDays(issue, 15),
-    from: { ...DEFAULT_BUSINESS },
+    dueDate: addDays(issue, settings.defaultDueDays),
+    from: { ...settings.business },
     to: { ...EMPTY_CLIENT },
     items: [emptyItem(), emptyItem(), emptyItem()],
-    currency: "INR",
+    currency: settings.defaultCurrency,
     discount: { type: "percent", value: 0 },
-    taxRate: 18,
-    notes: "Thank you for your business!",
-    bankDetails: "Bank: HDFC Bank\nAcc No: XXXXXXXX\nIFSC: HDFC0001234",
+    taxRate: settings.defaultTaxRate,
+    notes: settings.defaultNotes,
+    bankDetails: settings.defaultBankDetails,
     createdAt: now,
     updatedAt: now,
   };
@@ -173,21 +191,27 @@ export function blankInvoice(type: InvoiceType, invoices: Invoice[]): Invoice {
 
 interface State {
   invoices: Invoice[];
+  settings: AppSettings;
   hydrated: boolean;
   createInvoice: (data?: Partial<Invoice>) => Invoice;
   updateInvoice: (id: string, data: Partial<Invoice>) => void;
   deleteInvoice: (id: string) => void;
   duplicateInvoice: (id: string) => Invoice | undefined;
   getInvoice: (id: string) => Invoice | undefined;
+  updateSettings: (settings: Partial<AppSettings>) => void;
+  resetSettings: () => void;
+  importData: (data: { invoices?: Invoice[]; settings?: AppSettings }) => void;
+  resetAllData: () => void;
 }
 
 export const useInvoiceStore = create<State>()(
   persist(
     (set, get) => ({
       invoices: [],
+      settings: DEFAULT_SETTINGS,
       hydrated: false,
       createInvoice: (data) => {
-        const base = blankInvoice(data?.type ?? "invoice", get().invoices);
+        const base = blankInvoice(data?.type ?? "invoice", get().invoices, get().settings);
         const inv: Invoice = { ...base, ...data, from: { ...base.from, ...(data?.from ?? {}) } };
         set({ invoices: [inv, ...get().invoices] });
         return inv;
@@ -215,19 +239,52 @@ export const useInvoiceStore = create<State>()(
         return copy;
       },
       getInvoice: (id) => get().invoices.find((i) => i.id === id),
+      updateSettings: (settings) => {
+        set({
+          settings: {
+            ...get().settings,
+            ...settings,
+            business: { ...get().settings.business, ...(settings.business ?? {}) },
+          },
+        });
+      },
+      resetSettings: () => set({ settings: DEFAULT_SETTINGS }),
+      importData: (data) => {
+        set({
+          invoices: Array.isArray(data.invoices) ? data.invoices : get().invoices,
+          settings: data.settings
+            ? {
+                ...DEFAULT_SETTINGS,
+                ...data.settings,
+                business: { ...DEFAULT_BUSINESS, ...data.settings.business },
+              }
+            : get().settings,
+          hydrated: true,
+        });
+      },
+      resetAllData: () => set({ invoices: demoInvoices(), settings: DEFAULT_SETTINGS }),
     }),
     {
       name: "igp_invoices",
       skipHydration: true,
       storage: createJSONStorage(() => {
         if (typeof window === "undefined") {
-          const noop: StateStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+          const noop: StateStorage = {
+            getItem: () => null,
+            setItem: () => {},
+            removeItem: () => {},
+          };
           return noop;
         }
         return window.localStorage;
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {
+          state.settings = {
+            ...DEFAULT_SETTINGS,
+            ...(state.settings ?? {}),
+            business: { ...DEFAULT_BUSINESS, ...(state.settings?.business ?? {}) },
+          };
           if (!state.invoices || state.invoices.length === 0) {
             state.invoices = demoInvoices();
           }

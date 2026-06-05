@@ -36,6 +36,15 @@ export type Currency = "INR" | "USD" | "EUR";
 export type InvoiceType = "invoice" | "quotation";
 export type InvoiceStatus = "draft" | "sent" | "paid" | "overdue";
 
+export interface AppSettings {
+  business: BusinessDetails;
+  defaultCurrency: Currency;
+  defaultTaxRate: number;
+  defaultDueDays: number;
+  defaultNotes: string;
+  defaultBankDetails: string;
+}
+
 export interface Invoice {
   id: string;
   invoiceNumber: string;

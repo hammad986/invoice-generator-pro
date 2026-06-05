@@ -10,13 +10,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function Topbar({
-  title,
-  actions,
-}: {
-  title: string;
-  actions?: ReactNode;
-}) {
+export function Topbar({ title, actions }: { title: string; actions?: ReactNode }) {
   return (
     <div className="h-14 border-b border-border flex items-center justify-between px-6">
       <h1 className="text-base font-semibold tracking-tight">{title}</h1>
